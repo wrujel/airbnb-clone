@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { type ReactElement, Suspense } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeListing, makeReservation, makeUser } from "../helpers/factories";
@@ -69,6 +69,24 @@ describe("RootLayout", () => {
     expect(tree.props.children.props.children[0].type).toBe(HistoryTransitions);
   });
 
+  it("keeps the page being left until the next one is ready", async () => {
+    const RootLayout = (await import("@/app/layout")).default;
+
+    const tree = (await RootLayout({
+      children: <span>page body</span>,
+    })) as ReactElement<{
+      children: ReactElement<{
+        children: ReactElement<{
+          children: ReactElement<{ children: ReactElement }>[];
+        }>[];
+      }>;
+    }>;
+    const chrome = tree.props.children.props.children[1].props.children;
+
+    // A boundary that outlives the pages only falls back on the first of them.
+    expect(chrome.at(-1)?.props.children.type).toBe(Suspense);
+  });
+
   it("exports the page metadata", async () => {
     const { metadata } = await import("@/app/layout");
 
@@ -109,8 +127,13 @@ describe("Home", () => {
 });
 
 describe("Loading", () => {
-  it("renders the spinner", async () => {
-    const Loading = (await import("@/app/loading")).default;
+  it.each([
+    ["favorites", () => import("@/app/favorites/loading")],
+    ["properties", () => import("@/app/properties/loading")],
+    ["reservations", () => import("@/app/reservations/loading")],
+    ["trips", () => import("@/app/trips/loading")],
+  ])("renders the spinner on the way to the %s", async (_, load) => {
+    const Loading = (await load()).default;
 
     const { container } = render(<Loading />);
 

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -31,6 +31,23 @@ describe("Logo", () => {
     await userEvent.click(screen.getByAltText("logo"));
 
     expect(routerMock.push).toHaveBeenCalledWith("/");
+  });
+
+  it("pulses until home is ready", async () => {
+    let arrive = () => {};
+    routerMock.push.mockReturnValueOnce(
+      new Promise<void>((resolve) => {
+        arrive = resolve;
+      }),
+    );
+    render(<Logo />);
+    expect(screen.getByAltText("logo")).not.toHaveClass("animate-pulse");
+
+    await userEvent.click(screen.getByAltText("logo"));
+    expect(screen.getByAltText("logo")).toHaveClass("animate-pulse");
+
+    await act(async () => arrive());
+    expect(screen.getByAltText("logo")).not.toHaveClass("animate-pulse");
   });
 });
 

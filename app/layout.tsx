@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import { Toaster } from "react-hot-toast";
 import ClientOnly from "./components/ClientOnly";
 import HistoryTransitions from "./components/HistoryTransitions";
+import Loader from "./components/Loader";
 import Navbar from "./components/navbar/Navbar";
 import "./globals.css";
 import { Nunito } from "next/font/google";
@@ -35,7 +37,12 @@ export default async function RootLayout({
           <RegisterModal />
           <LoginModal />
           <Navbar currentUser={currentUser} />
-          <div className="pb-20 pt-28">{children}</div>
+          <div className="pb-20 pt-28">
+            {/* Instead of a loading.tsx, which would also replace the page being
+                left. This one only shows on the first visit; after that the page
+                stays until the next is ready, so photos can move between them. */}
+            <Suspense fallback={<Loader />}>{children}</Suspense>
+          </div>
         </ClientOnly>
       </body>
     </html>

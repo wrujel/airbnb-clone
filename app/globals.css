@@ -183,6 +183,11 @@ body,
   animation: 140ms ease-out both appear;
 }
 
+/* Its card is not on screen, so there is nothing for it to shrink into. */
+::view-transition-old(.listing-photo):only-child {
+  animation: 200ms ease-in both card-leave;
+}
+
 /* On the way back the large photo is the sharper one, so it stays until late. */
 ::view-transition-new(.listing-photo-return) {
   animation-delay: 300ms;
