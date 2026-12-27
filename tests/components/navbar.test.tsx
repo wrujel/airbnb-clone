@@ -183,6 +183,14 @@ describe("UserMenu", () => {
     expect(avatar().parentElement).not.toHaveClass("hidden");
   });
 
+  it("keeps the button the uptime monitor looks for, signed in or not", () => {
+    const { rerender } = render(<UserMenu />);
+    expect(avatar().closest(".p-4")).toBeInTheDocument();
+
+    rerender(<UserMenu currentUser={makeUser()} />);
+    expect(avatar().closest(".p-4")).toBeInTheDocument();
+  });
+
   it("goes by the email of someone without a name", () => {
     render(
       <UserMenu

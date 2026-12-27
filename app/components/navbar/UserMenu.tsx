@@ -102,9 +102,9 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
           </div>
           <div
             onClick={toggleOpen}
-            // A phone only has room for one of the two, at the same size.
-            className={`
-              ${currentUser ? "p-2.25" : "p-4"}
+            // The uptime monitor finds this button by its p-4.
+            className="
+              p-4
               md:py-1
               md:px-2
               border-[1px]
@@ -117,10 +117,18 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
               cursor-pointer
               hover:shadow-md
               transition
-            `}
+            "
           >
+            {/* A phone only has room for one of the two. The avatar reaches into
+                the padding, so the button stays the same size. */}
             <AiOutlineMenu className={currentUser ? "hidden md:block" : ""} />
-            <div className={currentUser ? avatarClassName : "hidden md:block"}>
+            <div
+              className={
+                currentUser
+                  ? `-m-1.75 md:m-0 ${avatarClassName}`
+                  : "hidden md:block"
+              }
+            >
               <Avatar
                 src={currentUser?.image}
                 name={currentUser?.name || currentUser?.email}
