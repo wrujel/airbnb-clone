@@ -30,7 +30,7 @@ const DoorField: React.FC<DoorFieldProps> = ({
 
   return (
     <div className={`${styles.plate} ${isLock ? styles.lock : ""}`}>
-      <div className="flex items-baseline justify-between gap-2 text-sm">
+      <div className={styles.plateHeader}>
         <label htmlFor={id} className={styles.plateLabel}>
           {label}
         </label>

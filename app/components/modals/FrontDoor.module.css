@@ -130,7 +130,7 @@
   --plate: #fff;
   --plate-ink: #171717;
 
-  padding: 0.5rem 0.75rem;
+  position: relative;
   color: var(--plate-ink);
   background-color: var(--plate);
   border-radius: 6px;
@@ -143,6 +143,19 @@
 
 .plate:focus-within {
   box-shadow: 0 0 0 3px var(--brass);
+}
+
+/* Lies on top of the input, which fills the plate so that all of it takes clicks. */
+.plateHeader {
+  position: absolute;
+  inset: 0.5rem 0.75rem auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  pointer-events: none;
 }
 
 .plateLabel {
@@ -163,10 +176,13 @@
 }
 
 .plateInput {
+  display: block;
   width: 100%;
+  padding: 1.75rem 0.75rem 0.5rem;
   font-size: 1rem;
   line-height: 1.5;
   background-color: transparent;
+  border-radius: inherit;
   outline: none;
 }
 
