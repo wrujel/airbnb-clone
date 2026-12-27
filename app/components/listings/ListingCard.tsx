@@ -41,15 +41,14 @@ const ListingCard: React.FC<ListingCardProps> = ({
 }) => {
   const { getByValue } = useCountries();
   const photoRef = useRef<HTMLImageElement>(null);
-  const openedCardId = useOpenedPhoto((state) => state.photo?.cardId);
+  const openedPhoto = useOpenedPhoto((state) => state.photo);
   const openPhoto = useOpenedPhoto((state) => state.open);
 
   const location = getByValue(data.locationValue);
 
-  // Names must be unique on the page, and a listing booked twice has two cards
-  // in the trips grid, so only the card that was clicked takes the name.
   const cardId = reservation?.id ?? data.id;
-  const isOpened = openedCardId === cardId;
+  const preview =
+    openedPhoto?.cardId === cardId ? openedPhoto.preview : undefined;
 
   const handleOpen = useCallback(() => {
     const shown = photoRef.current;
@@ -102,8 +101,8 @@ const ListingCard: React.FC<ListingCardProps> = ({
         <div className="flex flex-col gap-2 w-full">
           <div className="relative">
             <ViewTransition
-              name={isOpened ? listingPhotoName(data.id) : undefined}
-              share="listing-photo"
+              name={listingPhotoName(cardId)}
+              share="listing-photo listing-photo-return"
               default="none"
             >
               <div
@@ -118,6 +117,7 @@ const ListingCard: React.FC<ListingCardProps> = ({
                 <Photo
                   ref={photoRef}
                   src={data.imageSrc}
+                  preview={preview}
                   alt="Listing"
                   sizes={CARD_SIZES}
                   eager={eager}

@@ -5,6 +5,12 @@ import { useState } from "react";
 
 const FALLBACK_SRC = "/placeholder-image.jpg";
 
+/**
+ * Photos already shown at a given size, which the browser still holds: coming
+ * back to a page should not make them fade in a second time.
+ */
+const shownPhotos = new Set<string>();
+
 interface PhotoProps {
   /** Leave undefined while the photo is still unknown; empty means it has none. */
   src?: string;
@@ -32,7 +38,9 @@ const Photo: React.FC<PhotoProps> = ({
 }) => {
   // Both remember which file they are about rather than a plain flag, so that a
   // new `src` starts over from the placeholder by itself.
-  const [loadedSrc, setLoadedSrc] = useState<string>();
+  const [loadedSrc, setLoadedSrc] = useState(() =>
+    shownPhotos.has(`${sizes} ${src}`) ? src : undefined
+  );
   const [failedSrc, setFailedSrc] = useState<string>();
 
   const usableSrc = src && src !== failedSrc ? src : FALLBACK_SRC;
@@ -65,7 +73,10 @@ const Photo: React.FC<PhotoProps> = ({
           loading={eager ? "eager" : "lazy"}
           src={shownSrc}
           alt={alt}
-          onLoad={() => setLoadedSrc(shownSrc)}
+          onLoad={() => {
+            shownPhotos.add(`${sizes} ${shownSrc}`);
+            setLoadedSrc(shownSrc);
+          }}
           onError={() => setFailedSrc(src)}
           className={`
             object-cover

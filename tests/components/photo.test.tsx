@@ -29,6 +29,20 @@ describe("Photo", () => {
     expect(screen.getByAltText("Loft")).toHaveClass("opacity-0");
   });
 
+  it("does not fade in again on the way back to a page", () => {
+    const { unmount } = render(<Photo {...props} src="/villa.png" />);
+    fireEvent.load(screen.getByAltText("Loft"));
+    unmount();
+
+    const { rerender } = render(<Photo {...props} src="/villa.png" />);
+    expect(screen.getByTestId("photo-placeholder")).not.toHaveClass("shimmer");
+    expect(screen.getByAltText("Loft")).toHaveClass("opacity-100");
+
+    // A larger copy of it is another file, which may not have been loaded.
+    rerender(<Photo {...props} key="large" sizes="200vw" src="/villa.png" />);
+    expect(screen.getByAltText("Loft")).toHaveClass("opacity-0");
+  });
+
   it("only shimmers while the photo is unknown", () => {
     render(<Photo {...props} />);
 

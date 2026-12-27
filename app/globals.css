@@ -183,6 +183,11 @@ body,
   animation: 140ms ease-out both appear;
 }
 
+/* On the way back the large photo is the sharper one, so it stays until late. */
+::view-transition-new(.listing-photo-return) {
+  animation-delay: 300ms;
+}
+
 @keyframes appear {
   from {
     opacity: 0;

@@ -1,5 +1,6 @@
 import { Toaster } from "react-hot-toast";
 import ClientOnly from "./components/ClientOnly";
+import HistoryTransitions from "./components/HistoryTransitions";
 import Navbar from "./components/navbar/Navbar";
 import "./globals.css";
 import { Nunito } from "next/font/google";
@@ -26,6 +27,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={font.className}>
+        <HistoryTransitions />
         <ClientOnly>
           <Toaster containerStyle={{ viewTransitionName: "toasts" }} />
           <RentModal />

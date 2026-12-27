@@ -55,6 +55,20 @@ describe("RootLayout", () => {
     expect(actions.getCurrentUser).toHaveBeenCalledTimes(1);
   });
 
+  it("listens to Back before the router does", async () => {
+    const RootLayout = (await import("@/app/layout")).default;
+    const HistoryTransitions = (
+      await import("@/app/components/HistoryTransitions")
+    ).default;
+
+    const tree = (await RootLayout({ children: null })) as ReactElement<{
+      children: ReactElement<{ children: ReactElement[] }>;
+    }>;
+
+    // Inside of ClientOnly it would only be mounted once the router is running.
+    expect(tree.props.children.props.children[0].type).toBe(HistoryTransitions);
+  });
+
   it("exports the page metadata", async () => {
     const { metadata } = await import("@/app/layout");
 

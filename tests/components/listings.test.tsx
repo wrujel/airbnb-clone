@@ -54,6 +54,13 @@ vi.mock("react-date-range", () => ({
   ),
 }));
 
+const opened = {
+  cardId: "listing-1",
+  listingId: "listing-1",
+  imageSrc: "https://example.com/loft.png",
+  preview: "https://example.com/loft-small.png",
+};
+
 beforeEach(() => {
   useOpenedPhoto.setState({ photo: undefined });
 });
@@ -100,9 +107,6 @@ describe("ListingCard", () => {
       complete: { value: true },
       currentSrc: { value: "https://example.com/loft-small.png" },
     });
-    expect(
-      container.querySelector('[data-transition="listing-photo-listing-1"]'),
-    ).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("link"));
 
@@ -117,6 +121,20 @@ describe("ListingCard", () => {
     ).toContainElement(photo);
   });
 
+  it("shows what it had on screen when its photo comes back", () => {
+    useOpenedPhoto.setState({ photo: opened });
+    const { container } = render(
+      <>
+        <ListingCard data={makeListing()} />
+        <ListingCard data={makeListing({ id: "listing-2" })} />
+      </>,
+    );
+
+    expect(
+      container.querySelectorAll('img[src="https://example.com/loft-small.png"]'),
+    ).toHaveLength(1);
+  });
+
   it("has no preview to hand over before its photo has loaded", async () => {
     render(<ListingCard data={makeListing()} />);
     Object.defineProperty(screen.getByAltText("Listing"), "complete", {
@@ -128,7 +146,7 @@ describe("ListingCard", () => {
     expect(useOpenedPhoto.getState().photo?.preview).toBeUndefined();
   });
 
-  it("names only the clicked one of two trips to the same listing", async () => {
+  it("names the photos of two trips to the same listing apart", () => {
     const { container } = render(
       <>
         <ListingCard data={makeListing()} reservation={makeReservation()} />
@@ -139,13 +157,15 @@ describe("ListingCard", () => {
       </>,
     );
 
-    await userEvent.click(screen.getAllByRole("link")[1]);
-
-    const named = container.querySelectorAll(
-      '[data-transition="listing-photo-listing-1"]',
-    );
-    expect(named).toHaveLength(1);
-    expect(named[0]).toContainElement(screen.getAllByAltText("Listing")[1]);
+    const names = [
+      ...container.querySelectorAll<HTMLElement>(
+        '[data-transition^="listing-photo-"]',
+      ),
+    ].map((element) => element.dataset.transition);
+    expect(names).toEqual([
+      "listing-photo-reservation-1",
+      "listing-photo-reservation-2",
+    ]);
   });
 
   it("falls back to a placeholder image", () => {
@@ -228,13 +248,6 @@ describe("ListingHead", () => {
 });
 
 describe("ListingPhoto", () => {
-  const opened = {
-    cardId: "listing-1",
-    listingId: "listing-1",
-    imageSrc: "https://example.com/loft.png",
-    preview: "https://example.com/loft-small.png",
-  };
-
   it("shows the clicked photo before the listing has arrived", () => {
     useOpenedPhoto.setState({ photo: opened });
     const { container } = render(<ListingPhoto listingId="listing-1" />);
@@ -248,10 +261,22 @@ describe("ListingPhoto", () => {
     ).toBeInTheDocument();
   });
 
+  it("is named after the trip it was opened from", () => {
+    useOpenedPhoto.setState({ photo: { ...opened, cardId: "reservation-1" } });
+    const { container } = render(<ListingPhoto listingId="listing-1" />);
+
+    expect(
+      container.querySelector('[data-transition="listing-photo-reservation-1"]'),
+    ).toBeInTheDocument();
+  });
+
   it("ignores the photo of another listing", () => {
     useOpenedPhoto.setState({ photo: opened });
-    render(<ListingPhoto listingId="listing-2" />);
+    const { container } = render(<ListingPhoto listingId="listing-2" />);
 
+    expect(
+      container.querySelector('[data-transition="listing-photo-listing-2"]'),
+    ).toBeInTheDocument();
     expect(screen.queryByAltText("Image")).not.toBeInTheDocument();
     expect(screen.getByTestId("photo-placeholder")).toHaveClass("shimmer");
   });

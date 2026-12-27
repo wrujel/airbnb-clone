@@ -6,8 +6,11 @@ import useOpenedPhoto from "@/app/hooks/useOpenedPhoto";
 
 import Photo from "../Photo";
 
-export const listingPhotoName = (listingId: string) =>
-  `listing-photo-${listingId}`;
+/**
+ * Names must be unique on a page, and a listing booked twice has two cards in the
+ * trips grid, so photos are named after their card rather than their listing.
+ */
+export const listingPhotoName = (cardId: string) => `listing-photo-${cardId}`;
 
 interface ListingPhotoProps {
   listingId: string;
@@ -16,7 +19,7 @@ interface ListingPhotoProps {
   children?: React.ReactNode;
 }
 
-/** The large photo on the details page, which the clicked card grows into. */
+/** The large photo on the details page, which its card grows into and back. */
 const ListingPhoto: React.FC<ListingPhotoProps> = ({
   listingId,
   imageSrc,
@@ -29,7 +32,7 @@ const ListingPhoto: React.FC<ListingPhotoProps> = ({
   return (
     <div className="relative">
       <ViewTransition
-        name={listingPhotoName(listingId)}
+        name={listingPhotoName(opened?.cardId ?? listingId)}
         share="listing-photo"
         default="none"
       >
