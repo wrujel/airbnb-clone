@@ -1,15 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback, useMemo } from "react";
+import Link from "next/link";
+import { useCallback, useMemo, useRef, ViewTransition } from "react";
 import { format } from "date-fns";
 
 import useCountries from "@/app/hooks/useCountries";
+import useOpenedPhoto from "@/app/hooks/useOpenedPhoto";
 import { Listing, Reservation, User } from "@prisma/client";
 
 import HeartButton from "../HeartButton";
 import Button from "../Button";
 import Photo from "../Photo";
+import { listingPhotoName } from "./ListingPhoto";
 
 // Follows the column counts of the grids these cards are laid out in.
 const CARD_SIZES =
@@ -37,23 +39,36 @@ const ListingCard: React.FC<ListingCardProps> = ({
   currentUser,
   eager,
 }) => {
-  const router = useRouter();
   const { getByValue } = useCountries();
+  const photoRef = useRef<HTMLImageElement>(null);
+  const openedCardId = useOpenedPhoto((state) => state.photo?.cardId);
+  const openPhoto = useOpenedPhoto((state) => state.open);
 
   const location = getByValue(data.locationValue);
 
-  const handleCancel = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      e.stopPropagation();
+  // Names must be unique on the page, and a listing booked twice has two cards
+  // in the trips grid, so only the card that was clicked takes the name.
+  const cardId = reservation?.id ?? data.id;
+  const isOpened = openedCardId === cardId;
 
-      if (disabled) {
-        return;
-      }
+  const handleOpen = useCallback(() => {
+    const shown = photoRef.current;
 
-      onAction?.(actionId);
-    },
-    [disabled, onAction, actionId]
-  );
+    openPhoto({
+      cardId,
+      listingId: data.id,
+      imageSrc: data.imageSrc,
+      preview: shown?.complete ? shown.currentSrc : undefined,
+    });
+  }, [openPhoto, cardId, data.id, data.imageSrc]);
+
+  const handleCancel = useCallback(() => {
+    if (disabled) {
+      return;
+    }
+
+    onAction?.(actionId);
+  }, [disabled, onAction, actionId]);
 
   const price = useMemo(() => {
     if (reservation) {
@@ -75,40 +90,53 @@ const ListingCard: React.FC<ListingCardProps> = ({
   }, [reservation]);
 
   return (
-    <div
-      onClick={() => router.push(`/listings/${data.id}`)}
-      className="col-span-1 cursor-pointer group"
-    >
+    <div className="col-span-1 group relative">
       <div className="flex flex-col gap-2 w-full">
-        <div
-          className="
-            aspect-square 
-            w-full 
-            relative 
-            overflow-hidden 
-            rounded-xl
-          "
-        >
-          <Photo
-            src={data.imageSrc}
-            alt="Listing"
-            sizes={CARD_SIZES}
-            eager={eager}
-            className="group-hover:scale-110"
-          />
+        <div className="relative">
+          <ViewTransition
+            name={isOpened ? listingPhotoName(data.id) : undefined}
+            share="listing-photo"
+            default="none"
+          >
+            <div
+              className="
+                aspect-square
+                w-full
+                relative
+                overflow-hidden
+                rounded-xl
+              "
+            >
+              <Photo
+                ref={photoRef}
+                src={data.imageSrc}
+                alt="Listing"
+                sizes={CARD_SIZES}
+                eager={eager}
+                className="group-hover:scale-110"
+              />
+            </div>
+          </ViewTransition>
           <div
             className="
-            absolute
-            top-3
-            right-3
-          "
+              absolute
+              top-3
+              right-3
+              z-1
+            "
           >
             <HeartButton listingId={data.id} currentUser={currentUser} />
           </div>
         </div>
-        <div className="font-semibold text-lg">
+        {/* The link's ::after covers the card, which makes all of it clickable
+            while the heart and the action stay outside of the anchor. */}
+        <Link
+          href={`/listings/${data.id}`}
+          onClick={handleOpen}
+          className="font-semibold text-lg after:absolute after:inset-0"
+        >
           {location?.region}, {location?.label}
-        </div>
+        </Link>
         <div className="font-light text-neutral-500">
           {reservationDate || data.category}
         </div>
@@ -117,12 +145,14 @@ const ListingCard: React.FC<ListingCardProps> = ({
           {!reservation && <div className="font-light">night</div>}
         </div>
         {onAction && actionLabel && (
-          <Button
-            disabled={disabled}
-            small
-            label={actionLabel}
-            onClick={handleCancel}
-          />
+          <div className="relative z-1">
+            <Button
+              disabled={disabled}
+              small
+              label={actionLabel}
+              onClick={handleCancel}
+            />
+          </div>
         )}
       </div>
     </div>

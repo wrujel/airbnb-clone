@@ -1,14 +1,28 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import ListingCard from "@/app/components/listings/ListingCard";
 import ListingCategory from "@/app/components/listings/ListingCategory";
 import ListingHead from "@/app/components/listings/ListingHead";
 import ListingInfo from "@/app/components/listings/ListingInfo";
+import ListingPhoto from "@/app/components/listings/ListingPhoto";
 import ListingReservation from "@/app/components/listings/ListingReservation";
+import useOpenedPhoto from "@/app/hooks/useOpenedPhoto";
 import { makeListing, makeReservation, makeUser } from "../helpers/factories";
-import { routerMock } from "../helpers/mocks";
+
+// Outside of a browser transition the name never reaches the DOM, so the
+// wrapper is replaced by one that exposes it.
+vi.mock("react", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react")>()),
+  ViewTransition: ({
+    name,
+    children,
+  }: {
+    name?: string;
+    children: React.ReactNode;
+  }) => <div data-transition={name ?? ""}>{children}</div>,
+}));
 
 vi.mock("@/app/components/Map", () => ({
   default: ({ center }: { center?: number[] }) => (
@@ -34,6 +48,10 @@ vi.mock("react-date-range", () => ({
   ),
 }));
 
+beforeEach(() => {
+  useOpenedPhoto.setState({ photo: undefined });
+});
+
 describe("ListingCategory", () => {
   it("renders the icon, label and description", () => {
     const Icon = () => <span data-testid="icon" />;
@@ -48,7 +66,7 @@ describe("ListingCategory", () => {
 });
 
 describe("ListingCard", () => {
-  it("shows the nightly price and opens the listing", async () => {
+  it("shows the nightly price and links to the listing", () => {
     render(<ListingCard data={makeListing()} />);
 
     expect(screen.getByText("$ 120")).toBeInTheDocument();
@@ -56,9 +74,65 @@ describe("ListingCard", () => {
     expect(screen.getByText("Beach")).toBeInTheDocument();
     expect(screen.getByText("Americas, Peru")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByAltText("Listing"));
+    expect(screen.getByRole("link", { name: "Americas, Peru" })).toHaveAttribute(
+      "href",
+      "/listings/listing-1",
+    );
+  });
 
-    expect(routerMock.push).toHaveBeenCalledWith("/listings/listing-1");
+  it("hands its photo over to the details page when opened", async () => {
+    const { container } = render(<ListingCard data={makeListing()} />);
+    const photo = screen.getByAltText("Listing");
+    Object.defineProperties(photo, {
+      complete: { value: true },
+      currentSrc: { value: "https://example.com/loft-small.png" },
+    });
+    expect(
+      container.querySelector('[data-transition="listing-photo-listing-1"]'),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("link"));
+
+    expect(useOpenedPhoto.getState().photo).toEqual({
+      cardId: "listing-1",
+      listingId: "listing-1",
+      imageSrc: "https://example.com/loft.png",
+      preview: "https://example.com/loft-small.png",
+    });
+    expect(
+      container.querySelector('[data-transition="listing-photo-listing-1"]'),
+    ).toContainElement(photo);
+  });
+
+  it("has no preview to hand over before its photo has loaded", async () => {
+    render(<ListingCard data={makeListing()} />);
+    Object.defineProperty(screen.getByAltText("Listing"), "complete", {
+      value: false,
+    });
+
+    await userEvent.click(screen.getByRole("link"));
+
+    expect(useOpenedPhoto.getState().photo?.preview).toBeUndefined();
+  });
+
+  it("names only the clicked one of two trips to the same listing", async () => {
+    const { container } = render(
+      <>
+        <ListingCard data={makeListing()} reservation={makeReservation()} />
+        <ListingCard
+          data={makeListing()}
+          reservation={makeReservation({ id: "reservation-2" })}
+        />
+      </>,
+    );
+
+    await userEvent.click(screen.getAllByRole("link")[1]);
+
+    const named = container.querySelectorAll(
+      '[data-transition="listing-photo-listing-1"]',
+    );
+    expect(named).toHaveLength(1);
+    expect(named[0]).toContainElement(screen.getAllByAltText("Listing")[1]);
   });
 
   it("falls back to a placeholder image", () => {
@@ -97,7 +171,7 @@ describe("ListingCard", () => {
     );
 
     expect(onAction).toHaveBeenCalledWith("listing-1");
-    expect(routerMock.push).not.toHaveBeenCalled();
+    expect(useOpenedPhoto.getState().photo).toBeUndefined();
   });
 
   it("swallows the action while disabled", async () => {
@@ -137,6 +211,36 @@ describe("ListingHead", () => {
       "src",
       "https://example.com/loft.png",
     );
+  });
+});
+
+describe("ListingPhoto", () => {
+  const opened = {
+    cardId: "listing-1",
+    listingId: "listing-1",
+    imageSrc: "https://example.com/loft.png",
+    preview: "https://example.com/loft-small.png",
+  };
+
+  it("shows the clicked photo before the listing has arrived", () => {
+    useOpenedPhoto.setState({ photo: opened });
+    const { container } = render(<ListingPhoto listingId="listing-1" />);
+
+    expect(screen.getByAltText("Image")).toHaveAttribute(
+      "src",
+      "https://example.com/loft.png",
+    );
+    expect(
+      container.querySelector('img[src="https://example.com/loft-small.png"]'),
+    ).toBeInTheDocument();
+  });
+
+  it("ignores the photo of another listing", () => {
+    useOpenedPhoto.setState({ photo: opened });
+    render(<ListingPhoto listingId="listing-2" />);
+
+    expect(screen.queryByAltText("Image")).not.toBeInTheDocument();
+    expect(screen.getByTestId("photo-placeholder")).toHaveClass("shimmer");
   });
 });
 

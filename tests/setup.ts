@@ -11,6 +11,25 @@ vi.mock("next/navigation", () => ({
   useRouter: () => routerMock,
   useSearchParams: () => navigationState.searchParams,
   usePathname: () => navigationState.pathname,
+  useParams: () => navigationState.params,
+}));
+
+// The real one needs the App Router around it and navigates on click, neither
+// of which jsdom has.
+vi.mock("next/link", () => ({
+  default: ({
+    href,
+    onClick,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
+    createElement("a", {
+      href,
+      onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
+        onClick?.(event);
+        event.preventDefault();
+      },
+      ...props,
+    }),
 }));
 
 vi.mock("next/font/google", () => ({

@@ -81,3 +81,59 @@ body,
   width: 100% !important;
   font-size: 16px !important;
 }
+
+/*
+  View transitions. The classes come from the `<ViewTransition>` props in the
+  listing components.
+*/
+
+/* The overlay would otherwise swallow clicks for as long as it animates. */
+::view-transition {
+  pointer-events: none;
+}
+
+/* The card is square and the details photo is wide: crop, never stretch. */
+::view-transition-group(.listing-photo) {
+  z-index: 10;
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+::view-transition-image-pair(.listing-photo) {
+  overflow: clip;
+  border-radius: 0.75rem;
+}
+
+/*
+  Both are crops of one photo that never quite line up, so the default even
+  cross-fade shows double. The new crop covers the old one early on instead.
+*/
+::view-transition-old(.listing-photo),
+::view-transition-new(.listing-photo) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(.listing-photo) {
+  animation: none;
+}
+
+::view-transition-new(.listing-photo) {
+  animation: 140ms ease-out both appear;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

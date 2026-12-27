@@ -3,6 +3,7 @@ import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { makeListing, makeReservation, makeUser } from "../helpers/factories";
+import { navigationState } from "../helpers/mocks";
 
 const actions = vi.hoisted(() => ({
   getCurrentUser: vi.fn(),
@@ -100,6 +101,41 @@ describe("Loading", () => {
     const { container } = render(<Loading />);
 
     expect(container.querySelector("span")).toBeInTheDocument();
+  });
+});
+
+describe("ListingLoading", () => {
+  const renderLoading = async () => {
+    const ListingLoading = (await import("@/app/listings/[listingId]/loading"))
+      .default;
+    const useOpenedPhoto = (await import("@/app/hooks/useOpenedPhoto")).default;
+    useOpenedPhoto.setState({
+      photo: {
+        cardId: "listing-1",
+        listingId: "listing-1",
+        imageSrc: "https://example.com/loft.png",
+      },
+    });
+
+    return render(<ListingLoading />);
+  };
+
+  it("already shows the photo that was clicked", async () => {
+    navigationState.params = { listingId: "listing-1" };
+    const { container } = await renderLoading();
+
+    expect(container.querySelector("[aria-busy]")).toBeInTheDocument();
+    expect(screen.getByAltText("Image")).toHaveAttribute(
+      "src",
+      "https://example.com/loft.png",
+    );
+  });
+
+  it("shimmers when the listing was not opened from a card", async () => {
+    navigationState.params = null;
+    await renderLoading();
+
+    expect(screen.queryByAltText("Image")).not.toBeInTheDocument();
   });
 });
 

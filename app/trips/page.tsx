@@ -1,5 +1,4 @@
 import EmptyState from "../components/EmptyState";
-import ClientOnly from "../components/ClientOnly";
 
 import getCurrentUser from "../actions/getCurrentUser";
 import getReservations from "../actions/getReservations";
@@ -13,31 +12,23 @@ const TripsPage = async () => {
 
   if (!currentUser) {
     return (
-      <ClientOnly>
-        <EmptyState
-          title="Unauthenticated User"
-          subtitle="You can log in at the top right of the page."
-        />
-      </ClientOnly>
+      <EmptyState
+        title="Unauthenticated User"
+        subtitle="You can log in at the top right of the page."
+      />
     );
   }
 
   if (reservations.length === 0) {
     return (
-      <ClientOnly>
-        <EmptyState
-          title="No Trips found"
-          subtitle="You have no trips scheduled."
-        />
-      </ClientOnly>
+      <EmptyState
+        title="No Trips found"
+        subtitle="You have no trips scheduled."
+      />
     );
   }
 
-  return (
-    <ClientOnly>
-      <TripsClient reservations={reservations} currentUser={currentUser} />
-    </ClientOnly>
-  );
+  return <TripsClient reservations={reservations} currentUser={currentUser} />;
 };
 
 export default TripsPage;

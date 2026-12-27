@@ -4,7 +4,7 @@ import useCountries from "@/app/hooks/useCountries";
 import { User } from "@prisma/client";
 import Heading from "../Heading";
 import HeartButton from "../HeartButton";
-import Photo from "../Photo";
+import ListingPhoto from "./ListingPhoto";
 
 interface IListingHeadProps {
   title: string;
@@ -31,25 +31,11 @@ const ListingHead: React.FC<IListingHeadProps> = ({
         title={title}
         subtitle={`${location?.region}, ${location?.label}`}
       />
-      <div
-        className="
-          w-full
-          h-[60vh]
-          overflow-hidden
-          rounded-xl
-          relative
-        "
-      >
-        <Photo
-          src={imageSrc}
-          alt="Image"
-          sizes="(min-width: 1104px) 1024px, 100vw"
-          eager
-        />
+      <ListingPhoto listingId={id} imageSrc={imageSrc}>
         <div className="absolute top-5 right-5">
           <HeartButton listingId={id} currentUser={currentUser} />
         </div>
-      </div>
+      </ListingPhoto>
     </>
   );
 };
