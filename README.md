@@ -17,8 +17,6 @@
   </a>
 </div>
 
-<!-- TODO: Add a screenshot at /public/images/screenshot.png -->
-
 <div align='center'>
   <h1>Airbnb Clone with Next.js</h1>
 </div>
@@ -43,7 +41,7 @@
 </div>
 
 <div align='center'>
-  An Airbnb clone for vacation rentals, built with Next.js 13, TypeScript, Tailwind CSS, Prisma, MongoDB and NextAuth. Filter listings by location, date range, guests and rooms, explore them on an interactive Leaflet map, reserve stays on a calendar, upload your own properties, and track trips and favorites.
+  An Airbnb clone for vacation rentals, built with Next.js 16, TypeScript, Tailwind CSS, Prisma, MongoDB and NextAuth. Filter listings by location, date range, guests and rooms, explore them on an interactive Leaflet map, reserve stays on a calendar, upload your own properties, and track trips and favorites.
 
   [Demo][demo-link] · [Report issue](/issues) · [Suggest something](/issues)
 </div>
@@ -68,23 +66,29 @@
 ## Features
 
 - [x] Authentication with NextAuth (JWT strategy)
+- [x] Login and sign-up at a front door: a light moves behind the glass while you wait, the door rattles when you are refused and swings open when you log in
 - [x] GitHub and Google OAuth login
 - [x] Credential-based email/password registration and login
 - [x] Create, view, and delete property listings
+- [x] Listing photo that grows from its card into the details page, and shrinks back into the card when you return
 - [x] Image upload via Cloudinary
-- [x] Property search with filters (location, date range, guests, rooms, bathrooms)
-- [x] Interactive map with React Leaflet
+- [x] Shimmer placeholders while photos and maps load
+- [x] Property search with filters (category, location, date range, guests, rooms, bathrooms)
+- [x] Cards that glide to their new places when you filter or search
+- [x] Interactive map with React Leaflet that flies to the chosen country
 - [x] Reservation system with date range calendar
 - [x] Add and remove listings from favorites
 - [x] View trips, reservations, properties, and favorite listings
 - [x] Responsive design with Tailwind CSS
+- [x] Animations that respect `prefers-reduced-motion`
 - [x] Database with Prisma and MongoDB
 - [x] State management with Zustand
+- [x] Unit tests with Vitest and Testing Library
 - [x] Deployed on Vercel
 
 ## Tech Stack
 
-- [Next.js 13](https://nextjs.org/)
+- [Next.js 16](https://nextjs.org/)
 - [TypeScript](https://www.typescriptlang.org/)
 - [Tailwind CSS](https://tailwindcss.com/)
 - [React](https://react.dev/)
@@ -105,24 +109,24 @@
 
 ### Prerequisites
 
-- Node.js 18+
-- npm
+- Node.js 22.13+ (required by pnpm 11; CI runs on 24)
+- pnpm 11
 - A MongoDB Atlas account (for database)
 - GitHub and Google OAuth credentials (for authentication)
-- A Cloudinary account (for image uploads)
+- A Cloudinary account with an unsigned upload preset named `Airbnb-clone` (for image uploads)
 
 ### Installation
 
 ```bash
 git clone https://github.com/wrujel/airbnb-clone.git
 cd airbnb-clone
-npm install
+pnpm install
 ```
 
 ### Running locally
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
@@ -130,8 +134,18 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 ### Build
 
 ```bash
-npm run build
+pnpm build
 ```
+
+| Command              | Action                                         |
+| :------------------- | :--------------------------------------------- |
+| `pnpm dev`           | Starts the dev server at `localhost:3000`      |
+| `pnpm build`         | Generates the Prisma client and builds the app |
+| `pnpm start`         | Serves the production build                    |
+| `pnpm lint`          | Lints the project with ESLint                  |
+| `pnpm typecheck`     | Checks the types                               |
+| `pnpm test`          | Runs the unit tests                            |
+| `pnpm test:coverage` | Runs the unit tests with a coverage report     |
 
 ## Environment Variables
 
@@ -176,9 +190,14 @@ To run this project, you will need to add the following environment variables to
 │   └── schema.prisma     # Database schema
 ├── public/
 │   └── images/           # Static images
+├── tests/                # Vitest suites
+├── next.config.ts
 ├── package.json
-├── tailwind.config.js
-└── tsconfig.json
+├── pnpm-lock.yaml
+├── postcss.config.mjs
+├── proxy.ts              # Login guard for the private pages
+├── tsconfig.json
+└── vitest.config.mts
 ```
 
 ## Demo
