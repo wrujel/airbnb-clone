@@ -22,6 +22,10 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
   const loginModal = useLoginModal();
   const rentModal = useRentModal();
   const [isOpen, setIsOpen] = useState(false);
+  // Logging out reloads the page, so whoever came signed out and no longer is
+  // has just logged in.
+  const [cameSignedOut] = useState(!currentUser);
+  const avatarClassName = cameSignedOut ? "avatar-arriving" : "";
   const menuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -98,8 +102,9 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
           </div>
           <div
             onClick={toggleOpen}
-            className="
-              p-4
+            // A phone only has room for one of the two, at the same size.
+            className={`
+              ${currentUser ? "p-2.25" : "p-4"}
               md:py-1
               md:px-2
               border-[1px]
@@ -112,11 +117,14 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
               cursor-pointer
               hover:shadow-md
               transition
-            "
+            `}
           >
-            <AiOutlineMenu />
-            <div className="hidden md:block">
-              <Avatar src={currentUser?.image} />
+            <AiOutlineMenu className={currentUser ? "hidden md:block" : ""} />
+            <div className={currentUser ? avatarClassName : "hidden md:block"}>
+              <Avatar
+                src={currentUser?.image}
+                name={currentUser?.name || currentUser?.email}
+              />
             </div>
           </div>
         </div>

@@ -13,6 +13,21 @@ import MenuItem from "@/app/components/navbar/MenuItem";
 import { routerMock } from "../helpers/mocks";
 
 describe("Avatar", () => {
+  it("shows the initial of someone without a photo", () => {
+    render(<Avatar name=" ada Lovelace" />);
+
+    expect(screen.getByLabelText("avatar")).toHaveTextContent(/^A$/);
+  });
+
+  it("prefers the photo over the initial", () => {
+    render(<Avatar src="https://example.com/a.png" name="Ada" />);
+
+    expect(screen.getByAltText("avatar")).toHaveAttribute(
+      "src",
+      "https://example.com/a.png"
+    );
+  });
+
   it("renders the provided source", () => {
     render(<Avatar src="https://example.com/a.png" />);
 

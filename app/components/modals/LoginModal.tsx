@@ -2,7 +2,7 @@
 
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { startTransition, useCallback, useEffect, useState } from "react";
 import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 
@@ -47,15 +47,21 @@ const LoginModal = () => {
       return;
     }
 
-    setStatus("open");
-    toast.success("Logged in successfully");
-    router.refresh();
+    // Both land together, so the page behind the door already knows the visitor.
+    startTransition(() => {
+      router.refresh();
+      setStatus("open");
+    });
   };
 
   useEffect(() => {
     // The fields are disabled while waiting, which drops the focus.
     if (status === "refused") {
       setFocus("password");
+    }
+
+    if (status === "open") {
+      toast.success("Logged in successfully");
     }
   }, [status, setFocus]);
 
@@ -86,6 +92,7 @@ const LoginModal = () => {
       title="Welcome back"
       subtitle="Your place is just behind this door."
       actionLabel="Log in"
+      busyLabel="Logging in…"
       onSubmit={handleSubmit(onSubmit)}
       matQuestion="First time using Airbnb?"
       matLabel="Create an account"

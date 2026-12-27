@@ -171,6 +171,38 @@ describe("Search", () => {
 });
 
 describe("UserMenu", () => {
+  const avatar = () => screen.getByRole("img", { hidden: true });
+
+  it("shows who is signed in, on a phone too", () => {
+    const { rerender } = render(<UserMenu />);
+    expect(avatar()).toHaveAttribute("src", "/images/placeholder.jpg");
+    expect(avatar().parentElement).toHaveClass("hidden");
+
+    rerender(<UserMenu currentUser={makeUser({ image: null })} />);
+    expect(avatar()).toHaveTextContent(/^A$/);
+    expect(avatar().parentElement).not.toHaveClass("hidden");
+  });
+
+  it("goes by the email of someone without a name", () => {
+    render(
+      <UserMenu
+        currentUser={makeUser({ image: null, name: null, email: "zoe@x.com" })}
+      />,
+    );
+
+    expect(avatar()).toHaveTextContent(/^Z$/);
+  });
+
+  it("only makes an entrance for someone who has just logged in", () => {
+    const { rerender, unmount } = render(<UserMenu />);
+    rerender(<UserMenu currentUser={makeUser()} />);
+    expect(avatar().parentElement).toHaveClass("avatar-arriving");
+    unmount();
+
+    render(<UserMenu currentUser={makeUser()} />);
+    expect(avatar().parentElement).not.toHaveClass("avatar-arriving");
+  });
+
   it("offers login and sign up when signed out", async () => {
     render(<UserMenu />);
 

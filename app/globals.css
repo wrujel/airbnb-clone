@@ -47,10 +47,25 @@
     animation: shimmer 1.6s ease-in-out infinite;
   }
 
+  /* Pops in once the front door, opening at the same moment, is out of the way. */
+  .avatar-arriving {
+    animation: avatar-arrive 450ms ease-out 950ms backwards;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .shimmer::after {
+    .shimmer::after,
+    .avatar-arriving {
       animation: none;
     }
+  }
+}
+
+@keyframes avatar-arrive {
+  from {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.35);
   }
 }
 

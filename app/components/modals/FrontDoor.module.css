@@ -194,6 +194,10 @@
 }
 
 .handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
   margin-top: 0.5rem;
   padding: 0.75rem;
   font-weight: 700;
@@ -205,6 +209,16 @@
 
 .handle:hover:not(:disabled) {
   filter: brightness(1.07);
+}
+
+/* As wide as the icon it stands in for. */
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgb(0 0 0 / 0.2);
+  border-top-color: currentColor;
+  border-radius: 999px;
+  animation: spin 800ms linear infinite;
 }
 
 .doorbells {
@@ -326,6 +340,18 @@
   background-color: #ffe9b8;
 }
 
+.backdrop[data-status="knocking"] .glass span {
+  animation: someone-inside 1.2s ease-in-out infinite;
+}
+
+.backdrop[data-status="knocking"] .glass span:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.backdrop[data-status="knocking"] .glass span:nth-child(3) {
+  animation-delay: 400ms;
+}
+
 .backdrop[data-status="refused"] .door {
   animation: rattle 380ms ease-in-out;
 }
@@ -346,6 +372,18 @@
   from {
     opacity: 0;
     transform: translateY(48px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@keyframes someone-inside {
+  50% {
+    background-color: #d9a94e;
   }
 }
 
@@ -382,7 +420,8 @@
 @media (prefers-reduced-motion: reduce) {
   .backdrop,
   .backdrop .house,
-  .backdrop .door {
+  .backdrop .door,
+  .backdrop .glass span {
     animation: none !important;
     transition: none;
   }

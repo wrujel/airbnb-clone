@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axios from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,6 +24,8 @@ beforeEach(() => {
   useRegisterModal.setState({ isOpen: false });
   signIn.mockReset();
   mockedAxios.post.mockReset();
+  toast.success.mockReset();
+  toast.error.mockReset();
 });
 
 const LABELS = { email: "Email address", name: "Name", password: "Password" };
@@ -127,9 +129,12 @@ describe("LoginModal", () => {
       .getAllByRole("button")
       .forEach((button) => expect(button).toBeDisabled());
     expect(screen.getByLabelText("Email address")).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Logging in…" })).toBeVisible();
+    expect(toast.success).not.toHaveBeenCalled();
 
     await act(async () => answer({ ok: false }));
     expect(doorStatus()).toBe("refused");
+    expect(screen.getByRole("button", { name: "Log in" })).toBeEnabled();
   });
 
   it("points out what is missing", async () => {
@@ -190,18 +195,56 @@ describe("LoginModal", () => {
     expect(doorStatus()).toBe("refused");
   });
 
-  it("offers the social providers", async () => {
+  it.each([
+    ["Google", "google"],
+    ["GitHub", "github"],
+  ])("offers to continue with %s", async (name, provider) => {
     render(<LoginModal />);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Continue with Google" }),
-    );
-    expect(signIn).toHaveBeenCalledWith("google");
+    await submit(`Continue with ${name}`);
 
-    await userEvent.click(
+    expect(signIn).toHaveBeenCalledWith(provider);
+  });
+
+  it("shows which bell is ringing until the provider's page takes over", async () => {
+    render(<LoginModal />);
+    const bell = screen.getByRole("button", { name: "Continue with Google" });
+
+    await userEvent.click(bell);
+
+    expect(bell).toHaveAttribute("aria-busy", "true");
+    expect(
       screen.getByRole("button", { name: "Continue with GitHub" }),
+    ).toHaveAttribute("aria-busy", "false");
+    screen
+      .getAllByRole("button")
+      .forEach((button) => expect(button).toBeDisabled());
+    // The form is not what is being waited for.
+    expect(screen.getByRole("button", { name: "Log in" })).toBeInTheDocument();
+  });
+
+  it("can be used again after coming back from the provider", async () => {
+    render(<LoginModal />);
+    const bell = screen.getByRole("button", { name: "Continue with Google" });
+    await userEvent.click(bell);
+
+    fireEvent(window, new Event("pageshow"));
+
+    expect(bell).toBeEnabled();
+    expect(bell).toHaveAttribute("aria-busy", "false");
+  });
+
+  it("recovers when the provider cannot be reached", async () => {
+    signIn.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<LoginModal />);
+    const bell = screen.getByRole("button", { name: "Continue with Google" });
+
+    await userEvent.click(bell);
+
+    expect(toast.error).toHaveBeenCalledWith(
+      "Something went wrong, please try again later",
     );
-    expect(signIn).toHaveBeenCalledWith("github");
+    expect(bell).toBeEnabled();
   });
 
   it("hands over to the register modal", async () => {
@@ -240,6 +283,20 @@ describe("RegisterModal", () => {
     expect(useLoginModal.getState().isOpen).toBe(true);
   });
 
+  it("says that the account is being created", async () => {
+    mockedAxios.post.mockReturnValue(new Promise(() => {}));
+    render(<RegisterModal />);
+
+    await fill("email", "ada@example.com");
+    await fill("name", "Ada");
+    await fill("password", "secret");
+    await submit("Create account");
+
+    expect(
+      await screen.findByRole("button", { name: "Creating account…" }),
+    ).toBeDisabled();
+  });
+
   it("reports a failed registration", async () => {
     mockedAxios.post.mockRejectedValue(new Error("nope"));
     render(<RegisterModal />);
@@ -267,18 +324,15 @@ describe("RegisterModal", () => {
     );
   });
 
-  it("offers the social providers", async () => {
+  it.each([
+    ["Google", "google"],
+    ["GitHub", "github"],
+  ])("offers to continue with %s", async (name, provider) => {
     render(<RegisterModal />);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Continue with Google" }),
-    );
-    expect(signIn).toHaveBeenCalledWith("google");
+    await submit(`Continue with ${name}`);
 
-    await userEvent.click(
-      screen.getByRole("button", { name: "Continue with GitHub" }),
-    );
-    expect(signIn).toHaveBeenCalledWith("github");
+    expect(signIn).toHaveBeenCalledWith(provider);
   });
 
   it("hands over to the login modal", async () => {

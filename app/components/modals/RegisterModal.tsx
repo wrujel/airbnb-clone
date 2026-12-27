@@ -72,6 +72,7 @@ const RegisterModal = () => {
       title="Welcome to Airbnb"
       subtitle="Create your account and come on in."
       actionLabel="Create account"
+      busyLabel="Creating account…"
       onSubmit={handleSubmit(onSubmit)}
       matQuestion="Already have an account?"
       matLabel="Log in"

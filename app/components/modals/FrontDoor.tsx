@@ -1,7 +1,8 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import { AiFillGithub } from "react-icons/ai";
 import { FcGoogle } from "react-icons/fc";
 import { IoMdClose } from "react-icons/io";
@@ -12,7 +13,7 @@ import prefersReducedMotion from "@/app/libs/prefersReducedMotion";
 import styles from "./FrontDoor.module.css";
 
 /**
- * - `knocking`: the answer is on its way, a light comes on behind the glass
+ * - `knocking`: the answer is on its way, a light moves behind the glass
  * - `refused`: the door rattles and stays shut
  * - `open`: the door swings open and the visitor walks in
  */
@@ -36,6 +37,8 @@ interface FrontDoorProps {
   title: string;
   subtitle: string;
   actionLabel: string;
+  /** Shown with a spinner instead of `actionLabel` while waiting. */
+  busyLabel: string;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   /** The fields mounted on the door. */
   children: React.ReactNode;
@@ -53,13 +56,17 @@ const FrontDoor: React.FC<FrontDoorProps> = ({
   title,
   subtitle,
   actionLabel,
+  busyLabel,
   onSubmit,
   children,
   matQuestion,
   matLabel,
   onMatClick,
 }) => {
-  const isBusy = status === "knocking" || status === "open";
+  // The provider whose page is on its way.
+  const [ringing, setRinging] = useState<string | null>(null);
+  const isAnswering = status === "knocking" || status === "open";
+  const isBusy = isAnswering || ringing !== null;
   const panelRef = useRef<HTMLDivElement>(null);
   const { isShown, dismiss, handleBackdropMouseDown } = useDialogDismissal({
     isOpen,
@@ -87,6 +94,26 @@ const FrontDoor: React.FC<FrontDoorProps> = ({
 
     return () => clearTimeout(timer);
   }, [status, onEntered]);
+
+  useEffect(() => {
+    // Coming back from the provider can bring this page back just as it was left.
+    const stopRinging = () => setRinging(null);
+
+    window.addEventListener("pageshow", stopRinging);
+    return () => window.removeEventListener("pageshow", stopRinging);
+  }, []);
+
+  const ring = async (provider: string) => {
+    setRinging(provider);
+
+    try {
+      // Resolves while the browser is still leaving, so the bell keeps ringing.
+      await signIn(provider);
+    } catch {
+      setRinging(null);
+      toast.error("Something went wrong, please try again later");
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -143,7 +170,14 @@ const FrontDoor: React.FC<FrontDoorProps> = ({
                 disabled={isBusy}
                 className={styles.handle}
               >
-                {actionLabel}
+                {isAnswering ? (
+                  <>
+                    <span className={styles.spinner} aria-hidden="true" />
+                    {busyLabel}
+                  </>
+                ) : (
+                  actionLabel
+                )}
               </button>
             </form>
           </div>
@@ -156,10 +190,15 @@ const FrontDoor: React.FC<FrontDoorProps> = ({
                 type="button"
                 aria-label={`Continue with ${name}`}
                 disabled={isBusy}
-                onClick={() => signIn(provider)}
+                aria-busy={ringing === provider}
+                onClick={() => ring(provider)}
                 className={styles.doorbell}
               >
-                <Icon size={22} />
+                {ringing === provider ? (
+                  <span className={styles.spinner} aria-hidden="true" />
+                ) : (
+                  <Icon size={22} />
+                )}
                 {name}
               </button>
             ))}
