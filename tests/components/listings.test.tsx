@@ -17,11 +17,17 @@ vi.mock("react", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react")>()),
   ViewTransition: ({
     name,
+    update,
     children,
   }: {
     name?: string;
+    update?: string;
     children: React.ReactNode;
-  }) => <div data-transition={name ?? ""}>{children}</div>,
+  }) => (
+    <div data-transition={name ?? ""} data-update={update}>
+      {children}
+    </div>
+  ),
 }));
 
 vi.mock("@/app/components/Map", () => ({
@@ -78,6 +84,13 @@ describe("ListingCard", () => {
       "href",
       "/listings/listing-1",
     );
+  });
+
+  it("moves as a whole when the grid around it changes", () => {
+    const { container } = render(<ListingCard data={makeListing()} />);
+
+    // React only animates a boundary that sits above the card's own markup.
+    expect(container.firstChild).toHaveAttribute("data-update", "card-move");
   });
 
   it("hands its photo over to the details page when opened", async () => {

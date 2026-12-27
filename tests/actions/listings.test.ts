@@ -31,7 +31,7 @@ describe("getListings", () => {
     await expect(getListings({})).resolves.toEqual(listings);
     expect(prismaMock.listing.findMany).toHaveBeenCalledWith({
       where: {},
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
   });
 
@@ -74,7 +74,7 @@ describe("getListings", () => {
           },
         },
       },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
   });
 
@@ -85,7 +85,7 @@ describe("getListings", () => {
 
     expect(prismaMock.listing.findMany).toHaveBeenCalledWith({
       where: {},
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
   });
 

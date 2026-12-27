@@ -90,72 +90,81 @@ const ListingCard: React.FC<ListingCardProps> = ({
   }, [reservation]);
 
   return (
-    <div className="col-span-1 group relative">
-      <div className="flex flex-col gap-2 w-full">
-        <div className="relative">
-          <ViewTransition
-            name={isOpened ? listingPhotoName(data.id) : undefined}
-            share="listing-photo"
-            default="none"
-          >
+    // Lets the cards glide to their new places whenever the grid around them
+    // changes: filtering, searching, or one of them being removed.
+    <ViewTransition
+      enter="card-enter"
+      exit="card-exit"
+      update="card-move"
+      default="none"
+    >
+      <div className="col-span-1 group relative">
+        <div className="flex flex-col gap-2 w-full">
+          <div className="relative">
+            <ViewTransition
+              name={isOpened ? listingPhotoName(data.id) : undefined}
+              share="listing-photo"
+              default="none"
+            >
+              <div
+                className="
+                  aspect-square
+                  w-full
+                  relative
+                  overflow-hidden
+                  rounded-xl
+                "
+              >
+                <Photo
+                  ref={photoRef}
+                  src={data.imageSrc}
+                  alt="Listing"
+                  sizes={CARD_SIZES}
+                  eager={eager}
+                  className="group-hover:scale-110"
+                />
+              </div>
+            </ViewTransition>
             <div
               className="
-                aspect-square
-                w-full
-                relative
-                overflow-hidden
-                rounded-xl
+                absolute
+                top-3
+                right-3
+                z-1
               "
             >
-              <Photo
-                ref={photoRef}
-                src={data.imageSrc}
-                alt="Listing"
-                sizes={CARD_SIZES}
-                eager={eager}
-                className="group-hover:scale-110"
+              <HeartButton listingId={data.id} currentUser={currentUser} />
+            </div>
+          </div>
+          {/* The link's ::after covers the card, which makes all of it clickable
+              while the heart and the action stay outside of the anchor. */}
+          <Link
+            href={`/listings/${data.id}`}
+            onClick={handleOpen}
+            className="font-semibold text-lg after:absolute after:inset-0"
+          >
+            {location?.region}, {location?.label}
+          </Link>
+          <div className="font-light text-neutral-500">
+            {reservationDate || data.category}
+          </div>
+          <div className="flex flex-row items-center gap-1">
+            <div className="font-semibold">$ {price}</div>
+            {!reservation && <div className="font-light">night</div>}
+          </div>
+          {onAction && actionLabel && (
+            <div className="relative z-1">
+              <Button
+                disabled={disabled}
+                small
+                label={actionLabel}
+                onClick={handleCancel}
               />
             </div>
-          </ViewTransition>
-          <div
-            className="
-              absolute
-              top-3
-              right-3
-              z-1
-            "
-          >
-            <HeartButton listingId={data.id} currentUser={currentUser} />
-          </div>
+          )}
         </div>
-        {/* The link's ::after covers the card, which makes all of it clickable
-            while the heart and the action stay outside of the anchor. */}
-        <Link
-          href={`/listings/${data.id}`}
-          onClick={handleOpen}
-          className="font-semibold text-lg after:absolute after:inset-0"
-        >
-          {location?.region}, {location?.label}
-        </Link>
-        <div className="font-light text-neutral-500">
-          {reservationDate || data.category}
-        </div>
-        <div className="flex flex-row items-center gap-1">
-          <div className="font-semibold">$ {price}</div>
-          {!reservation && <div className="font-light">night</div>}
-        </div>
-        {onAction && actionLabel && (
-          <div className="relative z-1">
-            <Button
-              disabled={disabled}
-              small
-              label={actionLabel}
-              onClick={handleCancel}
-            />
-          </div>
-        )}
       </div>
-    </div>
+    </ViewTransition>
   );
 };
 

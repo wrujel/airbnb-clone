@@ -92,6 +92,73 @@ body,
   pointer-events: none;
 }
 
+/*
+  Whatever floats above the page has to keep doing so: animated cards are
+  painted over everything that has no name of its own.
+*/
+::view-transition-group(site-header) {
+  z-index: 100;
+}
+
+::view-transition-group(dialog) {
+  z-index: 200;
+}
+
+::view-transition-group(toasts) {
+  z-index: 300;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(dialog),
+::view-transition-old(toasts) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(dialog),
+::view-transition-new(toasts) {
+  animation: none;
+}
+
+/*
+  Cards after a filter or a search: the ones that no longer match leave first,
+  the ones that stay glide over, and new ones appear in the gaps.
+*/
+::view-transition-group(.card-move) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+::view-transition-old(.card-move) {
+  display: none;
+}
+
+::view-transition-new(.card-move) {
+  animation: none;
+}
+
+::view-transition-old(.card-exit) {
+  animation: 160ms ease-in both card-leave;
+}
+
+::view-transition-new(.card-enter) {
+  animation: 260ms ease-out 200ms both card-arrive;
+}
+
+@keyframes card-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes card-arrive {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
 /* The card is square and the details photo is wide: crop, never stretch. */
 ::view-transition-group(.listing-photo) {
   z-index: 10;

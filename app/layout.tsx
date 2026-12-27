@@ -27,7 +27,7 @@ export default async function RootLayout({
     <html lang="en">
       <body className={font.className}>
         <ClientOnly>
-          <Toaster />
+          <Toaster containerStyle={{ viewTransitionName: "toasts" }} />
           <RentModal />
           <SearchModal />
           <RegisterModal />

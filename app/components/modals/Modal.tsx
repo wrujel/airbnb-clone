@@ -103,6 +103,7 @@ const Modal: React.FC<ModalProps> = ({
     <>
       <div
         onMouseDown={handleOverlayMouseDown}
+        style={{ viewTransitionName: "dialog" }}
         className="
           justify-center
           items-center

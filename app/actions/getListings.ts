@@ -72,9 +72,10 @@ export default async function getListings(params: IListingParams) {
 
   const listings = await prisma.listing.findMany({
     where: query,
-    orderBy: {
-      createdAt: "asc",
-    },
+    // Listings imported together share a timestamp, and MongoDB orders such ties
+    // differently per query, so the id keeps cards from trading places when a
+    // filter changes.
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   });
 
   return listings;
