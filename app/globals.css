@@ -66,13 +66,6 @@ body,
   height: 100%;
 }
 
-.leaflet-bottom,
-.leaflet-control,
-.leaflet-panel,
-.leaflet-top {
-  z-index: 0 !important;
-}
-
 .rdrMonth {
   width: 100% !important;
 }

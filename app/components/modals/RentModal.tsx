@@ -8,10 +8,10 @@ import { categories } from "../navbar/Categories";
 import CategoryInput from "../Inputs/CategoryInput";
 import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import CountrySelect from "../Inputs/CountrySelect";
-import dynamic from "next/dynamic";
 import Counter from "../Inputs/Counter";
 import ImageUpload from "../Inputs/ImageUpload";
 import Input from "../Inputs/Input";
+import LazyMap from "../LazyMap";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
@@ -24,8 +24,6 @@ enum STEPS {
   DESCRIPTION = 4,
   PRICE = 5,
 }
-
-const Map = dynamic(() => import("../Map"), { ssr: false });
 
 const RentModal = () => {
   const rentModal = useRentModal();
@@ -159,7 +157,7 @@ const RentModal = () => {
           onChange={(value) => setCustomValue("location", value)}
           value={location}
         />
-        <Map key={location?.value} center={location?.latlng} />
+        <LazyMap center={location?.latlng} />
       </div>
     );
   }

@@ -4,12 +4,8 @@ import useCountries from "@/app/hooks/useCountries";
 import { User } from "@prisma/client";
 import { IconType } from "react-icons";
 import Avatar from "../Avatar";
+import LazyMap from "../LazyMap";
 import ListingCategory from "./ListingCategory";
-import dynamic from "next/dynamic";
-
-const Map = dynamic(() => import("../Map"), {
-  ssr: false,
-});
 
 interface IListingInfoProps {
   user: User;
@@ -82,7 +78,7 @@ const ListingInfo: React.FC<IListingInfoProps> = ({
       <hr />
       <div className="text-lg font-light text-neutral-500">{description}</div>
       <hr />
-      <Map center={coordinates} />
+      <LazyMap center={coordinates} />
     </div>
   );
 };

@@ -1,7 +1,6 @@
 "use client";
 
 import qs from "query-string";
-import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { Range } from "react-date-range";
 import { formatISO } from "date-fns";
@@ -14,14 +13,13 @@ import Calendar from "../Inputs/Calendar";
 import Counter from "../Inputs/Counter";
 import CountrySelect, { CountrySelectValue } from "../Inputs/CountrySelect";
 import Heading from "../Heading";
+import LazyMap from "../LazyMap";
 
 enum STEPS {
   LOCATION = 0,
   DATE = 1,
   INFO = 2,
 }
-
-const Map = dynamic(() => import("../Map"), { ssr: false });
 
 const SearchModal = () => {
   const router = useRouter();
@@ -126,7 +124,7 @@ const SearchModal = () => {
         onChange={(value) => setLocation(value as CountrySelectValue)}
       />
       <hr />
-      <Map key={location?.value} center={location?.latlng} />
+      <LazyMap center={location?.latlng} />
     </div>
   );
 
