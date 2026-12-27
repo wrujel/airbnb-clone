@@ -9,6 +9,7 @@ import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
+import prefersReducedMotion from "../libs/prefersReducedMotion";
 import MapPlaceholder from "./MapPlaceholder";
 
 // Turbopack only builds StaticImageData for project-local images; assets pulled
@@ -51,7 +52,7 @@ const Camera: React.FC<MapProps> = ({ center }) => {
 
     const view = viewOf(center);
 
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (prefersReducedMotion()) {
       map.setView(view.center, view.zoom, { animate: false });
       return;
     }

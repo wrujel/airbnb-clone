@@ -1,29 +1,28 @@
 "use client";
 
 import { signIn } from "next-auth/react";
-import { AiFillGithub } from "react-icons/ai";
-import { FcGoogle } from "react-icons/fc";
-import { useCallback, useState } from "react";
-import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
-
-import useLoginModal from "../../hooks/useLoginModal";
-import Modal from "./Modal";
-import Heading from "../Heading";
-import Input from "../Inputs/Input";
+import { useCallback, useEffect, useState } from "react";
+import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import Button from "../Button";
+
+import useLoginModal from "@/app/hooks/useLoginModal";
 import useRegisterModal from "@/app/hooks/useRegisterModal";
+
+import DoorField from "./DoorField";
+import FrontDoor, { type DoorStatus } from "./FrontDoor";
 
 const LoginModal = () => {
   const router = useRouter();
-  const loginModal = useLoginModal();
-  const registerModal = useRegisterModal();
-  const [isLoading, setIsLoading] = useState(false);
+  const { isOpen, onClose } = useLoginModal();
+  const openRegister = useRegisterModal((state) => state.onOpen);
+  const [status, setStatus] = useState<DoorStatus>("closed");
 
   const {
     register,
     handleSubmit,
+    setFocus,
+    reset,
     formState: { errors },
   } = useForm<FieldValues>({
     defaultValues: {
@@ -32,105 +31,85 @@ const LoginModal = () => {
     },
   });
 
-  const onSubmit: SubmitHandler<FieldValues> = (data) => {
-    setIsLoading(true);
+  const onSubmit: SubmitHandler<FieldValues> = async (data) => {
+    setStatus("knocking");
 
-    signIn("credentials", {
+    const response = await signIn("credentials", {
       ...data,
       redirect: false,
-    }).then((response) => {
-      setIsLoading(false);
+    }).catch(() => undefined);
 
-      if (response?.ok) {
-        toast.success("Logged in successfully");
-        router.refresh();
-        loginModal.onClose();
-      }
+    if (!response?.ok) {
+      setStatus("refused");
+      toast.error(
+        response?.error ?? "Something went wrong, please try again later"
+      );
+      return;
+    }
 
-      if (response?.error) {
-        toast.error(response.error);
-      }
-    });
+    setStatus("open");
+    toast.success("Logged in successfully");
+    router.refresh();
   };
 
-  const toggle = useCallback(() => {
-    loginModal.onClose();
-    registerModal.onOpen();
-  }, [loginModal, registerModal]);
+  useEffect(() => {
+    // The fields are disabled while waiting, which drops the focus.
+    if (status === "refused") {
+      setFocus("password");
+    }
+  }, [status, setFocus]);
 
-  const bodyContent = (
-    <div className="flex flex-col gap-4">
-      <Heading title="Welcome back" subtitle="Login to your account" />
-      <Input
+  const close = useCallback(() => {
+    setStatus("closed");
+    onClose();
+  }, [onClose]);
+
+  const enter = useCallback(() => {
+    close();
+    reset();
+  }, [close, reset]);
+
+  const toggle = useCallback(() => {
+    close();
+    openRegister();
+  }, [close, openRegister]);
+
+  const isBusy = status === "knocking" || status === "open";
+
+  return (
+    <FrontDoor
+      isOpen={isOpen}
+      onClose={close}
+      status={status}
+      onEntered={enter}
+      color="rose"
+      title="Welcome back"
+      subtitle="Your place is just behind this door."
+      actionLabel="Log in"
+      onSubmit={handleSubmit(onSubmit)}
+      matQuestion="First time using Airbnb?"
+      matLabel="Create an account"
+      onMatClick={toggle}
+    >
+      <DoorField
         id="email"
         label="Email address"
-        disabled={isLoading}
+        type="email"
+        autoComplete="email"
+        disabled={isBusy}
         register={register}
         errors={errors}
-        required
       />
-      <Input
+      <DoorField
         id="password"
         label="Password"
         type="password"
-        disabled={isLoading}
+        autoComplete="current-password"
+        disabled={isBusy}
         register={register}
         errors={errors}
-        required
       />
-    </div>
-  );
-
-  const footerContent = (
-    <div className="flex flex-col gap-4 mt-3">
-      <hr />
-      <Button
-        outline
-        label="Continue with Google"
-        icon={FcGoogle}
-        onClick={() => signIn("google")}
-      />
-      <Button
-        outline
-        label="Continue with Github"
-        icon={AiFillGithub}
-        onClick={() => signIn("github")}
-      />
-      <div
-        className="
-        text-neutral-500
-        text-center
-        mt-4
-        font-light
-        "
-      >
-        <div className="flex flex-row items-center justify-center gap-2">
-          <div>First time using Airbnb?</div>
-          <div
-            onClick={toggle}
-            className="
-            text-neutral-800
-            cursor-pointer
-            hover:underline
-            "
-          >
-            Create an account
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-  return (
-    <Modal
-      disabled={isLoading}
-      isOpen={loginModal.isOpen}
-      title="Login"
-      actionLabel="Continue"
-      onClose={loginModal.onClose}
-      onSubmit={handleSubmit(onSubmit)}
-      body={bodyContent}
-      footer={footerContent}
-    />
+    </FrontDoor>
   );
 };
 

@@ -1,7 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { IoMdClose } from "react-icons/io";
+
+import useDialogDismissal from "@/app/hooks/useDialogDismissal";
+
 import Button from "../Button";
 
 interface ModalProps {
@@ -29,57 +32,11 @@ const Modal: React.FC<ModalProps> = ({
   secondaryAction,
   secondaryActionLabel,
 }) => {
-  const [showModal, setShowModal] = useState(isOpen);
-
-  useEffect(() => {
-    // Drives the open/close transition: the modal renders in its "closed"
-    // position first, then animates once this state catches up with the prop.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setShowModal(isOpen);
-  }, [isOpen]);
-
-  const handleClose = useCallback(() => {
-    if (disabled) {
-      return;
-    }
-
-    setShowModal(false);
-    setTimeout(() => {
-      onClose();
-    }, 300);
-  }, [disabled, onClose]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") {
-        return;
-      }
-
-      handleClose();
-    };
-
-    document.addEventListener("keydown", closeOnEscape);
-
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [handleClose, isOpen]);
-
-  const handleOverlayMouseDown = useCallback(
-    (event: React.MouseEvent<HTMLDivElement>) => {
-      // Only a press landing on the backdrop itself dismisses the modal.
-      // Listening on mousedown rather than click keeps a text selection that
-      // starts inside the panel and ends on the backdrop from closing it.
-      if (event.target !== event.currentTarget) {
-        return;
-      }
-
-      handleClose();
-    },
-    [handleClose]
-  );
+  const { isShown, dismiss, handleBackdropMouseDown } = useDialogDismissal({
+    isOpen,
+    disabled,
+    onClose,
+  });
 
   const handleSubmit = useCallback(() => {
     if (disabled) {
@@ -102,7 +59,7 @@ const Modal: React.FC<ModalProps> = ({
   return (
     <>
       <div
-        onMouseDown={handleOverlayMouseDown}
+        onMouseDown={handleBackdropMouseDown}
         style={{ viewTransitionName: "dialog" }}
         className="
           justify-center
@@ -138,8 +95,8 @@ const Modal: React.FC<ModalProps> = ({
               translate
               duration-300
               h-full
-              ${showModal ? "translate-y-0" : "translate-y-full"}
-              ${showModal ? "opacity-100" : "opacity-0"}
+              ${isShown ? "translate-y-0" : "translate-y-full"}
+              ${isShown ? "opacity-100" : "opacity-0"}
             `}
           >
             <div
@@ -173,7 +130,7 @@ const Modal: React.FC<ModalProps> = ({
                 "
               >
                 <button
-                  onClick={handleClose}
+                  onClick={dismiss}
                   className="
                     p-1
                     border-0
