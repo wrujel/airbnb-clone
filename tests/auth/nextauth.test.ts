@@ -105,8 +105,10 @@ describe("credentials authorize", () => {
       authorize({ email: "ada@example.com", password: "secret" }),
     ).resolves.toEqual(user);
 
+    // The hash is left out of every query that does not ask for it.
     expect(prismaMock.user.findUnique).toHaveBeenCalledWith({
       where: { email: "ada@example.com" },
+      omit: { hashedPassword: false },
     });
     expect(mockedBcrypt.compare).toHaveBeenCalledWith(
       "secret",

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DELETE, POST } from "@/app/api/favorites/[listingId]/route";
 import { makeUser } from "../helpers/factories";
-import { prismaMock } from "../helpers/prisma";
+import { answerWith, prismaMock } from "../helpers/prisma";
 
 const getCurrentUser = vi.hoisted(() => vi.fn());
 
@@ -43,7 +43,9 @@ describe("POST /api/favorites/[listingId]", () => {
   it("appends the listing to the user's favorites", async () => {
     const user = makeUser({ favoriteIds: ["listing-0"] });
     getCurrentUser.mockResolvedValue(user);
-    prismaMock.user.update.mockResolvedValue(user);
+    prismaMock.user.update.mockImplementation(
+      answerWith({ ...user, favoriteIds: ["listing-0", "listing-1"] })
+    );
 
     const response = await POST(request, {
       params: Promise.resolve({ listingId: "listing-1" }),
@@ -52,8 +54,11 @@ describe("POST /api/favorites/[listingId]", () => {
     expect(prismaMock.user.update).toHaveBeenCalledWith({
       where: { id: user.id },
       data: { favoriteIds: ["listing-0", "listing-1"] },
+      select: { favoriteIds: true },
     });
-    await expect(response.json()).resolves.toMatchObject({ id: user.id });
+    await expect(response.json()).resolves.toEqual({
+      favoriteIds: ["listing-0", "listing-1"],
+    });
   });
 
   it("starts a favorites list when the user has none", async () => {
@@ -68,6 +73,7 @@ describe("POST /api/favorites/[listingId]", () => {
     expect(prismaMock.user.update).toHaveBeenCalledWith({
       where: { id: user.id },
       data: { favoriteIds: ["listing-1"] },
+      select: { favoriteIds: true },
     });
   });
 });
@@ -94,15 +100,21 @@ describe("DELETE /api/favorites/[listingId]", () => {
   it("drops the listing from the user's favorites", async () => {
     const user = makeUser({ favoriteIds: ["listing-0", "listing-1"] });
     getCurrentUser.mockResolvedValue(user);
-    prismaMock.user.update.mockResolvedValue(user);
+    prismaMock.user.update.mockImplementation(
+      answerWith({ ...user, favoriteIds: ["listing-0"] })
+    );
 
-    await DELETE(request, {
+    const response = await DELETE(request, {
       params: Promise.resolve({ listingId: "listing-1" }),
     });
 
     expect(prismaMock.user.update).toHaveBeenCalledWith({
       where: { id: user.id },
       data: { favoriteIds: ["listing-0"] },
+      select: { favoriteIds: true },
+    });
+    await expect(response.json()).resolves.toEqual({
+      favoriteIds: ["listing-0"],
     });
   });
 
@@ -118,6 +130,7 @@ describe("DELETE /api/favorites/[listingId]", () => {
     expect(prismaMock.user.update).toHaveBeenCalledWith({
       where: { id: user.id },
       data: { favoriteIds: [] },
+      select: { favoriteIds: true },
     });
   });
 });

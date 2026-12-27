@@ -1,7 +1,7 @@
 "use client";
 
 import useCountries from "@/app/hooks/useCountries";
-import { User } from "@prisma/client";
+import type { CurrentUser } from "@/app/libs/userFields";
 import Heading from "../Heading";
 import HeartButton from "../HeartButton";
 import ListingPhoto from "./ListingPhoto";
@@ -11,7 +11,7 @@ interface IListingHeadProps {
   locationValue: string;
   imageSrc: string;
   id: string;
-  currentUser?: User | null;
+  currentUser?: CurrentUser | null;
 }
 
 const ListingHead: React.FC<IListingHeadProps> = ({

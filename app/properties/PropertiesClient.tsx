@@ -1,6 +1,7 @@
 "use client";
 
-import { Listing, User } from "@prisma/client";
+import type { CurrentUser } from "@/app/libs/userFields";
+import { Listing } from "@prisma/client";
 import Container from "../components/Container";
 import Heading from "../components/Heading";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,7 @@ import toast from "react-hot-toast";
 import ListingCard from "../components/listings/ListingCard";
 
 interface PropertiesClientProps {
-  currentUser?: User | null;
+  currentUser?: CurrentUser | null;
   listings: Listing[];
 }
 

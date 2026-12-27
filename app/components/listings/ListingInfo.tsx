@@ -1,14 +1,14 @@
 "use client";
 
 import useCountries from "@/app/hooks/useCountries";
-import { User } from "@prisma/client";
+import type { Host } from "@/app/libs/userFields";
 import { IconType } from "react-icons";
 import Avatar from "../Avatar";
 import LazyMap from "../LazyMap";
 import ListingCategory from "./ListingCategory";
 
 interface IListingInfoProps {
-  user: User;
+  user: Host;
   description: string;
   guestCount: number;
   roomCount: number;

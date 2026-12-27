@@ -1,6 +1,6 @@
 "use client";
 
-import { User } from "@prisma/client";
+import type { CurrentUser } from "@/app/libs/userFields";
 import Container from "../Container";
 import Logo from "./Logo";
 import Search from "./Search";
@@ -8,7 +8,7 @@ import UserMenu from "./UserMenu";
 import Categories from "./Categories";
 
 interface NavbarProps {
-  currentUser?: User | null;
+  currentUser?: CurrentUser | null;
 }
 
 const Navbar: React.FC<NavbarProps> = ({ currentUser }) => {

@@ -2,7 +2,7 @@
 
 import { AiOutlineMenu } from "react-icons/ai";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { User } from "@prisma/client";
+import type { CurrentUser } from "@/app/libs/userFields";
 import { signOut } from "next-auth/react";
 
 import Avatar from "../Avatar";
@@ -14,7 +14,7 @@ import useRentModal from "@/app/hooks/useRentModal";
 import { useRouter } from "next/navigation";
 
 interface UserMenuProps {
-  currentUser?: User | null;
+  currentUser?: CurrentUser | null;
 }
 
 const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {

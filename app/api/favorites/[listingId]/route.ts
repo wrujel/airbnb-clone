@@ -34,6 +34,7 @@ export async function POST(
     data: {
       favoriteIds,
     },
+    select: { favoriteIds: true },
   });
 
   return NextResponse.json(user);
@@ -66,6 +67,7 @@ export async function DELETE(
     data: {
       favoriteIds,
     },
+    select: { favoriteIds: true },
   });
 
   return NextResponse.json(user);

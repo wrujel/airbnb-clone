@@ -6,7 +6,8 @@ import ListingInfo from "@/app/components/listings/ListingInfo";
 import ListingReservation from "@/app/components/listings/ListingReservation";
 import { categories } from "@/app/components/navbar/Categories";
 import useLoginModal from "@/app/hooks/useLoginModal";
-import { Listing, Reservation, User } from "@prisma/client";
+import type { CurrentUser, Host } from "@/app/libs/userFields";
+import { Listing, Reservation } from "@prisma/client";
 import axios from "axios";
 import { differenceInCalendarDays, eachDayOfInterval } from "date-fns";
 import { useRouter } from "next/navigation";
@@ -23,9 +24,9 @@ const initialDateRange = {
 interface IListingClientProps {
   reservations?: Reservation[];
   listing: Listing & {
-    user: User;
+    user: Host;
   };
-  currentUser?: User | null;
+  currentUser?: CurrentUser | null;
 }
 
 const ListingClient: React.FC<IListingClientProps> = ({

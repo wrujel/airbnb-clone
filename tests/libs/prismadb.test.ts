@@ -1,12 +1,16 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const constructed = vi.hoisted(() => ({ count: 0 }));
+const constructed = vi.hoisted(() => ({
+  count: 0,
+  options: undefined as unknown,
+}));
 
 vi.mock("@prisma/client", () => ({
   PrismaClient: class {
-    constructor() {
+    constructor(options: unknown) {
       constructed.count += 1;
+      constructed.options = options;
     }
   },
 }));
@@ -35,6 +39,14 @@ describe("prisma singleton", () => {
 
     expect(constructed.count).toBe(1);
     expect((globalThis as PrismaGlobal).prisma).toBe(client);
+  });
+
+  it("leaves the password hash out of whatever is queried", async () => {
+    await importClient();
+
+    expect(constructed.options).toEqual({
+      omit: { user: { hashedPassword: true } },
+    });
   });
 
   it("reuses an already cached client", async () => {

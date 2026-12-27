@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import Container from "../components/Container";
 import Heading from "../components/Heading";
-import { Listing, Reservation, User } from "@prisma/client";
+import type { CurrentUser } from "@/app/libs/userFields";
+import { Listing, Reservation } from "@prisma/client";
 import { useCallback, useState } from "react";
 import toast from "react-hot-toast";
 import axios from "axios";
@@ -11,7 +12,7 @@ import ListingCard from "../components/listings/ListingCard";
 
 interface ReservationsClientProps {
   reservations: (Reservation & { listing: Listing })[];
-  currentUser: User | null;
+  currentUser: CurrentUser | null;
 }
 
 const ReservationsClient: React.FC<ReservationsClientProps> = ({

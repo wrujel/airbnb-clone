@@ -6,7 +6,7 @@ import getListingById from "@/app/actions/getListingById";
 import getListings from "@/app/actions/getListings";
 import getReservations from "@/app/actions/getReservations";
 import { makeListing, makeReservation, makeUser } from "../helpers/factories";
-import { prismaMock } from "../helpers/prisma";
+import { answerWith, prismaMock } from "../helpers/prisma";
 
 const getCurrentUser = vi.hoisted(() => vi.fn());
 
@@ -137,18 +137,21 @@ describe("getListingById", () => {
     await expect(getListingById({ listingId: "nope" })).resolves.toBeNull();
   });
 
-  it("returns the listing with its owner", async () => {
-    const user = makeUser();
-    const listing = { ...makeListing(), user };
-    prismaMock.listing.findUnique.mockResolvedValue(listing);
-
-    await expect(getListingById({ listingId: "listing-1" })).resolves.toEqual(
-      listing
+  // Anyone can open a listing, and its page hands the result to the browser.
+  it("returns the listing with only its host's name and photo", async () => {
+    const host = makeUser();
+    const listing = makeListing();
+    prismaMock.listing.findUnique.mockImplementation(
+      answerWith({ ...listing, user: host })
     );
-    expect(prismaMock.listing.findUnique).toHaveBeenCalledWith({
-      where: { id: "listing-1" },
-      include: { user: true },
+
+    await expect(getListingById({ listingId: "listing-1" })).resolves.toEqual({
+      ...listing,
+      user: { name: host.name, image: host.image },
     });
+    expect(prismaMock.listing.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "listing-1" } })
+    );
   });
 });
 

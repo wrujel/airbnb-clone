@@ -3,13 +3,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
 
-import { User } from "@prisma/client";
+import type { CurrentUser } from "@/app/libs/userFields";
 
 import useLoginModal from "./useLoginModal";
 
 interface IUseFavorite {
   listingId: string;
-  currentUser?: User | null;
+  currentUser?: CurrentUser | null;
 }
 
 const useFavorite = ({ listingId, currentUser }: IUseFavorite) => {

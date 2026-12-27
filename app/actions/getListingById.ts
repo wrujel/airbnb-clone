@@ -1,4 +1,5 @@
 import prisma from "@/app/libs/prismadb";
+import { hostFields } from "@/app/libs/userFields";
 
 interface IGetListingById {
   listingId?: string;
@@ -12,7 +13,7 @@ export default async function getListingById(params: IGetListingById) {
       id: listingId,
     },
     include: {
-      user: true,
+      user: { select: hostFields },
     },
   });
 

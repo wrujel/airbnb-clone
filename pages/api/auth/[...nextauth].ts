@@ -1,3 +1,4 @@
+import type { PrismaClient } from "@prisma/client";
 import { AuthOptions } from "next-auth";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import NextAuth from "next-auth/next";
@@ -11,7 +12,9 @@ import bcrypt from "bcrypt";
 import prisma from "@/app/libs/prismadb";
 
 export const authOptions: AuthOptions = {
-  adapter: PrismaAdapter(prisma),
+  // The adapter is typed for a client that leaves nothing out. It has no use for
+  // the password hash.
+  adapter: PrismaAdapter(prisma as unknown as PrismaClient),
   providers: [
     GithubProvider({
       clientId: process.env.GITHUB_CLIENT_ID as string,
@@ -36,6 +39,7 @@ export const authOptions: AuthOptions = {
           where: {
             email: credentials.email,
           },
+          omit: { hashedPassword: false },
         });
 
         if (!user || !user?.hashedPassword) {

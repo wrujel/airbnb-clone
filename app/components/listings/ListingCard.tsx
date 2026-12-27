@@ -6,7 +6,8 @@ import { format } from "date-fns";
 
 import useCountries from "@/app/hooks/useCountries";
 import useOpenedPhoto from "@/app/hooks/useOpenedPhoto";
-import { Listing, Reservation, User } from "@prisma/client";
+import type { CurrentUser } from "@/app/libs/userFields";
+import { Listing, Reservation } from "@prisma/client";
 
 import HeartButton from "../HeartButton";
 import Button from "../Button";
@@ -24,7 +25,7 @@ interface ListingCardProps {
   disabled?: boolean;
   actionLabel?: string;
   actionId?: string;
-  currentUser?: User | null;
+  currentUser?: CurrentUser | null;
   /** Load the photo straight away, for cards visible without scrolling. */
   eager?: boolean;
 }

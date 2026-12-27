@@ -1,6 +1,7 @@
 "use client";
 
-import { Listing, Reservation, User } from "@prisma/client";
+import type { CurrentUser } from "@/app/libs/userFields";
+import { Listing, Reservation } from "@prisma/client";
 import Container from "../components/Container";
 import Heading from "../components/Heading";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,7 @@ import toast from "react-hot-toast";
 import ListingCard from "../components/listings/ListingCard";
 
 interface TripsClientProps {
-  currentUser?: User | null;
+  currentUser?: CurrentUser | null;
   reservations: (Reservation & {
     listing: Listing;
   })[];

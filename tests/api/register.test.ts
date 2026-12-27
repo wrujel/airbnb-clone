@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { POST } from "@/app/api/register/route";
 import { makeUser } from "../helpers/factories";
-import { prismaMock } from "../helpers/prisma";
+import { answerWith, prismaMock } from "../helpers/prisma";
 
 vi.mock("bcrypt", () => ({
   default: { hash: vi.fn(), compare: vi.fn() },
@@ -25,7 +25,7 @@ describe("POST /api/register", () => {
     const user = makeUser();
     mockedBcrypt.hash.mockImplementation((() =>
       Promise.resolve("hashed-pw")) as unknown as typeof bcrypt.hash);
-    prismaMock.user.create.mockResolvedValue(user);
+    prismaMock.user.create.mockImplementation(answerWith(user));
 
     const response = await POST(
       new Request("http://localhost/api/register", {
@@ -39,13 +39,15 @@ describe("POST /api/register", () => {
     );
 
     expect(mockedBcrypt.hash).toHaveBeenCalledWith("secret", 12);
-    expect(prismaMock.user.create).toHaveBeenCalledWith({
-      data: {
-        email: "ada@example.com",
-        hashedPassword: "hashed-pw",
-        name: "Ada Lovelace",
-      },
-    });
-    await expect(response.json()).resolves.toMatchObject({ id: user.id });
+    expect(prismaMock.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: {
+          email: "ada@example.com",
+          hashedPassword: "hashed-pw",
+          name: "Ada Lovelace",
+        },
+      }),
+    );
+    await expect(response.json()).resolves.toEqual({ id: user.id });
   });
 });

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import getCurrentUser, { getSession } from "@/app/actions/getCurrentUser";
 import { makeUser } from "../helpers/factories";
-import { prismaMock } from "../helpers/prisma";
+import { answerWith, prismaMock } from "../helpers/prisma";
 
 const getServerSession = vi.hoisted(() => vi.fn());
 
@@ -55,15 +55,22 @@ describe("getCurrentUser", () => {
     await expect(getCurrentUser()).resolves.toBeNull();
   });
 
-  it("returns the matching user", async () => {
+  // The pages hand the result to the browser.
+  it("returns only what the matching user's browser needs", async () => {
     const user = makeUser();
     getServerSession.mockResolvedValue({ user: { email: user.email } });
-    prismaMock.user.findUnique.mockResolvedValue(user);
+    prismaMock.user.findUnique.mockImplementation(answerWith(user));
 
-    await expect(getCurrentUser()).resolves.toEqual(user);
-    expect(prismaMock.user.findUnique).toHaveBeenCalledWith({
-      where: { email: user.email },
+    await expect(getCurrentUser()).resolves.toEqual({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      image: user.image,
+      favoriteIds: user.favoriteIds,
     });
+    expect(prismaMock.user.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { email: user.email } }),
+    );
   });
 
   it("swallows errors and returns null", async () => {

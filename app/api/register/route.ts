@@ -14,6 +14,7 @@ export async function POST(req: Request) {
       hashedPassword,
       name,
     },
+    select: { id: true },
   });
 
   return NextResponse.json(user);
