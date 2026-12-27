@@ -3,8 +3,8 @@
 import useCountries from "@/app/hooks/useCountries";
 import { User } from "@prisma/client";
 import Heading from "../Heading";
-import Image from "next/image";
 import HeartButton from "../HeartButton";
+import Photo from "../Photo";
 
 interface IListingHeadProps {
   title: string;
@@ -40,12 +40,11 @@ const ListingHead: React.FC<IListingHeadProps> = ({
           relative
         "
       >
-        <Image
-          alt="Image"
+        <Photo
           src={imageSrc}
-          fill
-          sizes="100%"
-          className="object-cover w-full"
+          alt="Image"
+          sizes="(min-width: 1104px) 1024px, 100vw"
+          eager
         />
         <div className="absolute top-5 right-5">
           <HeartButton listingId={id} currentUser={currentUser} />

@@ -23,12 +23,22 @@ vi.mock("next/image", () => ({
     alt,
     className,
     onClick,
+    onLoad,
+    onError,
+    ref,
+    loading,
+    sizes,
     style,
   }: {
     src: string | { src: string };
     alt: string;
     className?: string;
     onClick?: () => void;
+    onLoad?: () => void;
+    onError?: () => void;
+    ref?: React.Ref<HTMLImageElement>;
+    loading?: "eager" | "lazy";
+    sizes?: string;
     style?: Record<string, string>;
   }) =>
     createElement("img", {
@@ -36,6 +46,11 @@ vi.mock("next/image", () => ({
       alt,
       className,
       onClick,
+      onLoad,
+      onError,
+      ref,
+      loading,
+      sizes,
       style,
     }),
 }));

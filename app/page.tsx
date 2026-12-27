@@ -11,6 +11,9 @@ interface HomeProps {
 
 export const dynamic = "force-dynamic";
 
+// The widest layout's first row; everything below it loads on scroll.
+const EAGER_CARDS = 6;
+
 const Home = async ({ searchParams }: HomeProps) => {
   const listings = await getListings(await searchParams);
   const currentUser = await getCurrentUser();
@@ -39,12 +42,13 @@ const Home = async ({ searchParams }: HomeProps) => {
             gap-8
           "
         >
-          {listings.map((listing) => {
+          {listings.map((listing, index) => {
             return (
               <ListingCard
                 currentUser={currentUser}
                 key={listing.id}
                 data={listing}
+                eager={index < EAGER_CARDS}
               />
             );
           })}

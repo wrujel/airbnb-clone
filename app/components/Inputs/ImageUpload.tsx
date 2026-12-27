@@ -6,7 +6,8 @@ import {
 } from "next-cloudinary";
 import { useCallback } from "react";
 import { TbPhotoPlus } from "react-icons/tb";
-import Image from "next/image";
+
+import Photo from "../Photo";
 
 interface ImageUploadProps {
   onChange: (value: string) => void;
@@ -78,12 +79,11 @@ const ImageUpload: React.FC<ImageUploadProps> = ({ onChange, value }) => {
             <div className="font-semibold text-lg">Click to upload a photo</div>
             {value && (
               <div className="absolute inset-0 w-full h-full">
-                <Image
-                  alt="Uploaded image"
-                  fill
-                  sizes="100%"
-                  style={{ objectFit: "cover" }}
+                <Photo
                   src={value}
+                  alt="Uploaded image"
+                  sizes="(min-width: 768px) 60vw, 100vw"
+                  eager
                 />
               </div>
             )}

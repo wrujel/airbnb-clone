@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { format } from "date-fns";
@@ -10,6 +9,11 @@ import { Listing, Reservation, User } from "@prisma/client";
 
 import HeartButton from "../HeartButton";
 import Button from "../Button";
+import Photo from "../Photo";
+
+// Follows the column counts of the grids these cards are laid out in.
+const CARD_SIZES =
+  "(min-width: 1536px) 16vw, (min-width: 1280px) 19vw, (min-width: 1024px) 24vw, (min-width: 768px) 32vw, (min-width: 640px) 48vw, 100vw";
 
 interface ListingCardProps {
   data: Listing;
@@ -19,6 +23,8 @@ interface ListingCardProps {
   actionLabel?: string;
   actionId?: string;
   currentUser?: User | null;
+  /** Load the photo straight away, for cards visible without scrolling. */
+  eager?: boolean;
 }
 
 const ListingCard: React.FC<ListingCardProps> = ({
@@ -29,6 +35,7 @@ const ListingCard: React.FC<ListingCardProps> = ({
   actionLabel,
   actionId = "",
   currentUser,
+  eager,
 }) => {
   const router = useRouter();
   const { getByValue } = useCountries();
@@ -82,19 +89,12 @@ const ListingCard: React.FC<ListingCardProps> = ({
             rounded-xl
           "
         >
-          <Image
-            fill
-            priority
-            sizes="100%"
-            className="
-              object-cover 
-              h-full 
-              w-full 
-              group-hover:scale-110 
-              transition
-            "
-            src={data.imageSrc || "/placeholder-image.jpg"}
+          <Photo
+            src={data.imageSrc}
             alt="Listing"
+            sizes={CARD_SIZES}
+            eager={eager}
+            className="group-hover:scale-110"
           />
           <div
             className="

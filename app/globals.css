@@ -22,6 +22,44 @@
   }
 }
 
+/*
+  Holds the space of something still loading. The highlight is moved with a
+  transform so that a page full of these never repaints.
+*/
+@layer components {
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-neutral-200);
+  }
+
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      rgb(255 255 255 / 0.6),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: shimmer 1.6s ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shimmer::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
 html,
 body,
 :root {
