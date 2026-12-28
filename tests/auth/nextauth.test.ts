@@ -116,3 +116,34 @@ describe("credentials authorize", () => {
     );
   });
 });
+
+describe("signIn callback", () => {
+  const signIn = (account: unknown, profile?: unknown) =>
+    Promise.resolve(
+      authOptions.callbacks!.signIn!({ account, profile } as never),
+    );
+
+  it("allows a credentials sign-in with no OAuth account", async () => {
+    await expect(signIn(undefined)).resolves.toBe(true);
+  });
+
+  it("allows GitHub without an email_verified check", async () => {
+    await expect(signIn({ provider: "github" })).resolves.toBe(true);
+  });
+
+  it("allows Google when the email is verified", async () => {
+    await expect(
+      signIn({ provider: "google" }, { email_verified: true }),
+    ).resolves.toBe(true);
+  });
+
+  it("blocks Google when the email is not verified", async () => {
+    await expect(
+      signIn({ provider: "google" }, { email_verified: false }),
+    ).resolves.toBe(false);
+  });
+
+  it("blocks Google when the profile has no verification flag", async () => {
+    await expect(signIn({ provider: "google" })).resolves.toBe(false);
+  });
+});

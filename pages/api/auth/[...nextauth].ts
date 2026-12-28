@@ -48,7 +48,7 @@ export const authOptions: AuthOptions = {
 
         const isCorrectPassword = await bcrypt.compare(
           credentials.password,
-          user.hashedPassword
+          user.hashedPassword,
         );
 
         if (!isCorrectPassword) {
@@ -67,6 +67,22 @@ export const authOptions: AuthOptions = {
     strategy: "jwt",
   },
   secret: process.env.NEXTAUTH_SECRET,
+  callbacks: {
+    async signIn({ account, profile }) {
+      // Google must assert the address is verified; an unverified email must
+      // not be trusted to sign in or seed a new account. GitHub (which returns
+      // the user's verified primary) and the credentials provider are
+      // unaffected, and NextAuth's default (no dangerous email linking) already
+      // blocks folding an OAuth sign-in into an existing password account.
+      if (account?.provider === "google") {
+        return (
+          (profile as { email_verified?: boolean } | undefined)
+            ?.email_verified === true
+        );
+      }
+      return true;
+    },
+  },
 };
 
 export default NextAuth(authOptions);
